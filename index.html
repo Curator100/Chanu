@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Taskr</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7c6cfc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Taskr" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body>
+
+  <!-- ══ AUTH SCREEN ══ -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-bg"><div class="auth-glow"></div></div>
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <span class="brand-name">taskr</span>
+      </div>
+      <p class="brand-sub">simple. clean. yours.</p>
+
+      <div id="ref-banner" class="ref-banner hidden">
+        🎁 You were invited! Sign up and both of you get <strong>50 tokens</strong>.
+      </div>
+
+      <div class="tab-row">
+        <button class="tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <div id="auth-error" class="msg error hidden"></div>
+      <div id="auth-success" class="msg success hidden"></div>
+
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+
+      <button class="btn-primary" id="auth-btn" onclick="handleAuth()">
+        <span id="auth-btn-text">Sign In</span>
+      </button>
+
+      <p class="auth-switch" id="auth-footer">
+        Don't have an account? <a href="#" onclick="switchTab('signup')">Sign up free</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ APP SCREEN ══ -->
+  <div id="app-screen" class="screen">
+
+    <!-- Mobile top bar -->
+    <header class="mobile-header">
+      <div class="brand-small">
+        <span class="brand-icon">✦</span>
+        <span class="brand-name">taskr</span>
+      </div>
+      <div class="mobile-header-right">
+        <span class="token-badge" id="token-badge-mobile">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span id="token-count-mobile">0</span>
+        </span>
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+
+      <!-- Sidebar overlay (mobile) -->
+      <div class="sidebar-overlay hidden" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-icon">✦</span>
+          <span class="brand-name">taskr</span>
+          <button class="sidebar-close" onclick="toggleSidebar()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-user">
+          <div class="avatar" id="avatar-letter">?</div>
+          <div class="user-info">
+            <span class="user-label">signed in as</span>
+            <span id="user-email-display" class="user-email-text"></span>
+          </div>
+        </div>
+
+        <!-- Token balance -->
+        <div class="token-card">
+          <div class="token-card-top">
+            <span class="token-label">Token Balance</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="token-amount" id="token-count">0</div>
+          <div class="token-sub">earn 50 per referral</div>
+        </div>
+
+        <div class="sidebar-stats">
+          <div class="stat-row">
+            <span class="stat-label">Total</span>
+            <span class="stat-val" id="stat-total">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Done</span>
+            <span class="stat-val accent" id="stat-done">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Left</span>
+            <span class="stat-val" id="stat-left">0</span>
+          </div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button class="btn-ai-chat" onclick="toggleAI(); toggleSidebar();">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+            Ask AI
+          </button>
+          <button class="btn-referral" onclick="toggleReferral(); toggleSidebar();">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Refer & Earn
+          </button>
+          <button class="btn-store" onclick="toggleStore(); toggleSidebar();">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Book Store
+          </button>
+          <button class="btn-install hidden" id="install-btn" onclick="installApp()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Install App
+          </button>
+          <button class="btn-logout" onclick="logout()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <!-- AI CHAT PANEL -->
+      <div id="ai-panel" class="ai-panel hidden">
+        <div class="ai-panel-header">
+          <div class="ai-header-left">
+            <div class="ai-orb"></div>
+            <div>
+              <span class="ai-title">AI Assistant</span>
+              <span class="ai-model">GPT-4.1 nano · puter.js</span>
+            </div>
+          </div>
+          <button class="ai-close" onclick="toggleAI()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="ai-messages" class="ai-messages">
+          <div class="ai-welcome">
+            <div class="ai-welcome-icon">✦</div>
+            <p>Hey! I'm your AI assistant. Ask me anything — I can help you plan tasks, prioritize your day, or just chat.</p>
+          </div>
+        </div>
+        <div class="ai-input-row">
+          <input type="text" id="ai-input" placeholder="Ask anything…" onkeydown="if(event.key==='Enter') sendAI()"/>
+          <button class="ai-send-btn" onclick="sendAI()" id="ai-send-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- REFERRAL PANEL -->
+      <div id="referral-panel" class="referral-panel hidden">
+        <div class="ref-panel-header">
+          <div class="ref-header-left">
+            <div class="ref-icon">🎁</div>
+            <div>
+              <span class="ref-title">Refer & Earn</span>
+              <span class="ref-subtitle">50 tokens each</span>
+            </div>
+          </div>
+          <button class="ai-close" onclick="toggleReferral()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="ref-body">
+          <div class="ref-how">
+            <div class="ref-step"><span class="ref-step-num">1</span><span>Share your link with a friend</span></div>
+            <div class="ref-step"><span class="ref-step-num">2</span><span>They sign up using your link</span></div>
+            <div class="ref-step"><span class="ref-step-num">3</span><span>You both get <strong>50 tokens</strong> 🎉</span></div>
+          </div>
+
+          <div class="ref-link-box">
+            <span class="ref-link-label">Your referral link</span>
+            <div class="ref-link-row">
+              <span id="ref-link-text" class="ref-link-text">generating…</span>
+              <button class="btn-copy" id="copy-btn" onclick="copyRefLink()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="ref-share-row">
+            <span class="ref-share-label">Share via</span>
+            <div class="ref-share-btns">
+              <button class="btn-share whatsapp" onclick="shareWhatsApp()">WhatsApp</button>
+              <button class="btn-share native" onclick="shareNative()">Share</button>
+            </div>
+          </div>
+
+          <div class="ref-stats-box">
+            <div class="ref-stat">
+              <span class="ref-stat-num" id="ref-count">0</span>
+              <span class="ref-stat-label">Referrals</span>
+            </div>
+            <div class="ref-stat-divider"></div>
+            <div class="ref-stat">
+              <span class="ref-stat-num accent" id="ref-tokens-earned">0</span>
+              <span class="ref-stat-label">Tokens Earned</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <main class="main-content">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 class="page-title">My Tasks</h1>
+            <span class="page-date" id="page-date"></span>
+          </div>
+          <span class="token-badge desktop-only" id="token-badge-desktop">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            <span id="token-count-desktop">0</span> tokens
+          </span>
+        </div>
+
+        <div class="add-card">
+          <input type="text" id="new-task" placeholder="What needs to be done?" onkeydown="if(event.key==='Enter') addTask()"/>
+          <button class="btn-add" onclick="addTask()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+          <button class="filter-btn" data-filter="active" onclick="setFilter('active')">Active</button>
+          <button class="filter-btn" data-filter="done" onclick="setFilter('done')">Done</button>
+        </div>
+
+        <div id="task-list" class="task-list"></div>
+
+        <div id="clear-bar" class="clear-bar hidden">
+          <button class="btn-clear-done" onclick="clearCompleted()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            Clear completed
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bottom nav (mobile only) -->
+      <!-- STORE PANEL -->
+      <div id="store-panel" class="referral-panel hidden">
+        <div class="ref-panel-header">
+          <div class="ref-header-left">
+            <div class="ref-icon">📚</div>
+            <div>
+              <span class="ref-title">Book Store</span>
+              <span class="ref-subtitle">spend your tokens</span>
+            </div>
+          </div>
+          <button class="ai-close" onclick="toggleStore()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="store-grid" class="store-grid"></div>
+      </div>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" id="nav-tasks" onclick="activateNav('tasks')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Tasks</span>
+    </button>
+    <button class="nav-btn" id="nav-ai" onclick="activateNav('ai'); toggleAI();">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>AI</span>
+    </button>
+    <button class="nav-btn" id="nav-refer" onclick="activateNav('refer'); toggleReferral();">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Refer</span>
+    </button>
+    <button class="nav-btn" id="nav-store" onclick="activateNav('store'); toggleStore();">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Store</span>
+    </button>
+    <button class="nav-btn" id="nav-menu" onclick="toggleSidebar()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://js.puter.com/v2/"></script>
+  <script src="app.js"></script>
+  <script src="ai.js"></script>
+  <script src="referral.js"></script>
+  <script src="store.js"></script>
+  <script>
+    document.getElementById('page-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(console.error);
+    }
+
+    let installPrompt = null;
+    const installBtn = document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      installBtn.classList.add('hidden');
+      installPrompt = null;
+    });
+    function installApp() {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      installPrompt.userChoice.then(() => { installPrompt = null; installBtn.classList.add('hidden'); });
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('hidden');
+    }
+
+    function activateNav(name) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-' + name).classList.add('active');
+    }
+  </script>
+</body>
+</html>
